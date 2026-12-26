@@ -49,9 +49,9 @@ class AisMessage27Parser extends AISMessageParser implements AISMessage27 {
     @SuppressWarnings("unused")
     private final static int SPARE = 8;
     private final static int[] FROM = {
-            38, 38, 49, 44, 62, 79, 85, 94, 95};
+            38, 39, 40, 44, 62, 79, 85, 94, 95};
     private final static int[] TO = {
-            38, 39, 44, 62, 79, 85, 94, 95, 96};
+            39, 40, 44, 62, 79, 85, 94, 95, 96};
 
 
     private boolean fPositionAccuracy;
@@ -192,7 +192,7 @@ class AisMessage27Parser extends AISMessageParser implements AISMessage27 {
     public String toString() {
         String result = "\tNav st:  " + NavigationalStatus.toString(fNavigationalStatus);
         result += SEPARATOR + "ROT:     " + RateOfTurn.toString(fRateOfTurn);
-        result += SEPARATOR + "SOG:     " + SpeedOverGround.toString(fSOG);
+        result += SEPARATOR + "SOG:     " + (fSOG == 63 ? "no SOG" : fSOG);
         result += SEPARATOR + "Pos acc: " + (fPositionAccuracy ? "high" : "low") + " accuracy";
         result += SEPARATOR + "Lon:     " + Longitude18.toString(fLongitude);
         result += SEPARATOR + "Lat:     " + Latitude17.toString(fLatitude);

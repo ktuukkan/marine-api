@@ -152,7 +152,7 @@ class GGAParser extends PositionParser implements GGASentence {
 		if(hasValue(ALTITUDE) && hasValue(ALTITUDE_UNITS)) {
 			double alt = getAltitude();
 			if (getAltitudeUnits().equals(Units.FEET)) {
-				alt = (alt / 0.3048);
+				alt = (alt * 0.3048);
 			}
 			pos.setAltitude(alt);
 		}

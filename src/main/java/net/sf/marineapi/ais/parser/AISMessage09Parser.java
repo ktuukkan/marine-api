@@ -26,10 +26,7 @@ import net.sf.marineapi.ais.util.Angle12;
 import net.sf.marineapi.ais.util.Latitude27;
 import net.sf.marineapi.ais.util.Longitude28;
 import net.sf.marineapi.ais.util.Sixbit;
-import net.sf.marineapi.ais.util.SpeedOverGround;
 import net.sf.marineapi.ais.util.TimeStamp;
-
-import java.text.DecimalFormat;
 
 /**
  * AIS Message 9 implementation: Standard SAR Aircraft Position Report
@@ -77,8 +74,8 @@ class AISMessage09Parser extends AISMessageParser implements AISMessage09 {
     private static final int    RAIMFLAG	            = 11;
     private static final int    RADIOSTATUS	            = 12;
 
-    private static final int[] FROM = new int[]{38,50,60,61,89,116,128,134,142,43,146,147,149};
-    private static final int[] TO =   new int[]{50,60,61,89,116,128,134,142,43,146,147,149,167};
+    private static final int[] FROM = new int[]{38,50,60,61,89,116,128,134,142,143,146,147,148};
+    private static final int[] TO =   new int[]{50,60,61,89,116,128,134,142,143,146,147,148,168};
 
     private int fAltitude;
     private int		fSOG;
@@ -114,7 +111,7 @@ class AISMessage09Parser extends AISMessageParser implements AISMessage09 {
             addViolation(new AISRuleViolation("CourseOverGround", fCOG, Angle12.RANGE));
         fTimeStamp = content.getInt(FROM[TIMESTAMP], TO[TIMESTAMP]);
         fRegional = content.getInt(FROM[REGIONAL], TO[REGIONAL]);
-        fDTE = content.getBoolean(TO[DTE]);
+        fDTE = !content.getBoolean(TO[DTE]); // 0 = available
         fAssignedModeFlag = content.getBoolean(TO[ASSIGNEDMODEFLAG]);
         fRAIMFlag = content.getBoolean(TO[RAIMFLAG]);
         fRadioStatus = content.getInt(FROM[RADIOSTATUS], TO[RADIOSTATUS]);
@@ -138,7 +135,7 @@ class AISMessage09Parser extends AISMessageParser implements AISMessage09 {
         else if (fSOG == 1022)
             msg = ">=1022";
         else
-            msg = new DecimalFormat("##0.0").format(fSOG / 10.0);
+            msg = String.valueOf(fSOG); // whole knots
         return msg;
     }
 
@@ -189,7 +186,7 @@ class AISMessage09Parser extends AISMessageParser implements AISMessage09 {
 
     public String toString() {
         String result = "\tAlt:      " + fAltitude;
-        result += SEPARATOR + "SOG:     " + SpeedOverGround.toString(fSOG);
+        result += SEPARATOR + "SOG:     " + getSOGString();
         result += SEPARATOR + "Pos acc: " + (fPositionAccuracy ? "high" : "low") + " accuracy";
         result += SEPARATOR + "Lon:     " + Longitude28.toString(fLongitude);
         result += SEPARATOR + "Lat:     " + Latitude27.toString(fLatitude);
