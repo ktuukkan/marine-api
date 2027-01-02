@@ -25,7 +25,10 @@ import java.util.Date;
 import net.sf.marineapi.nmea.util.Time;
 
 /**
- * UTC time and date with local time zone offset.
+ * UTC time and date with an optional local time zone offset.
+ * {@link #getTime()} defaults each missing offset component to zero.
+ * Use {@link #getLocalZoneHours()} and {@link #getLocalZoneMinutes()} to
+ * distinguish an empty field from an explicit zero.
  * <p>
  * Example: <br>
  * {@code $GPZDA,032915,07,08,2004,00,00*4D}
