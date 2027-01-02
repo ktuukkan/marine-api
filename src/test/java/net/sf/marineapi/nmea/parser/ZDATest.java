@@ -2,6 +2,7 @@ package net.sf.marineapi.nmea.parser;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -124,6 +125,30 @@ public class ZDATest {
 		assertEquals(15.0, t.getSeconds(), 0.1);
 	}
 
+	@Test
+	public void testGetTimeWithoutLocalZone() {
+		ZDAParser utc = new ZDAParser("$GPZDA,032915,07,08,2004,,*4D");
+
+		assertEquals(new Time(3, 29, 15), utc.getTime());
+		assertEquals(zda.toDate(), utc.toDate());
+		assertThrows(DataNotAvailableException.class, utc::getLocalZoneHours);
+		assertThrows(DataNotAvailableException.class, utc::getLocalZoneMinutes);
+	}
+
+	@Test
+	public void testGetTimeWithPartialLocalZone() {
+		ZDAParser hours = new ZDAParser("$GPZDA,032915,07,08,2004,-03,");
+		ZDAParser minutes = new ZDAParser("$GPZDA,032915,07,08,2004,,30");
+
+		assertEquals(new Time(3, 29, 15, -3, 0), hours.getTime());
+		assertEquals(new Time(3, 29, 15, 0, 30), minutes.getTime());
+	}
+
+	@Test(expected = ParseException.class)
+	public void testGetTimeRejectsMalformedOffset() {
+		new ZDAParser("$GPZDA,032915,07,08,2004,,XX").getTime();
+	}
+
 	/**
 	 * Test method for {@link net.sf.marineapi.nmea.parser.ZDAParser#getYear()}.
 	 */
@@ -162,6 +187,7 @@ public class ZDATest {
 		// 09:08:07.6+01:02
 		Time t = new Time(9, 8, 7.6, 1, 2);
 		zda.setTimeAndLocalZone(t);
+		assertEquals(t, zda.getTime());
 		assertEquals(1, zda.getLocalZoneHours());
 		assertEquals(2, zda.getLocalZoneMinutes());
 		assertTrue(zda.toString().startsWith("$GPZDA,090807.600,07,"));

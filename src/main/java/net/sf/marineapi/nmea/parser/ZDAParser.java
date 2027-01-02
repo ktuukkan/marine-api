@@ -92,15 +92,13 @@ class ZDAParser extends SentenceParser implements ZDASentence {
 	 * @see net.sf.marineapi.nmea.sentence.TimeSentence#getTime()
 	 */
 	public Time getTime() {
-
-		String str = getStringValue(UTC_TIME);
-		int tzHrs = getLocalZoneHours();
-		int tzMin = getLocalZoneMinutes();
-
-		Time t = new Time(str);
-		t.setOffsetHours(tzHrs);
-		t.setOffsetMinutes(tzMin);
-
+		Time t = new Time(getStringValue(UTC_TIME));
+		if (hasValue(LOCAL_ZONE_HOURS)) {
+			t.setOffsetHours(getLocalZoneHours());
+		}
+		if (hasValue(LOCAL_ZONE_MINUTES)) {
+			t.setOffsetMinutes(getLocalZoneMinutes());
+		}
 		return t;
 	}
 
